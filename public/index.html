@@ -8,7 +8,7 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif}
 body{background:#0a0a0a;color:#fff;min-height:100vh;padding:20px}
 .top{max-width:900px;margin:0 auto;text-align:center;padding:30px 10px}
-.logo{font-size:55px;margin-bottom:5px}
+.logo{font-size:55px}
 h1{font-size:32px;color:#ff1e1e;letter-spacing:2px}
 h1 span{color:#fff}
 .sub{color:#888;margin-top:8px;font-size:14px}
@@ -26,72 +26,44 @@ input:focus{border-color:#ff1e1e}
 button{width:100%;background:#ff1e1e;color:#fff;border:none;padding:13px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:12px}
 button:hover{background:#d60000}
 button.green{background:#00c853}
-button.green:hover{background:#00a844}
 button.ghost{background:#222}
-#qrBox{text-align:center;min-height:200px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
-#qrBox img{max-width:220px;border-radius:12px;border:5px solid #fff}
 #pairCode{font-size:32px;letter-spacing:8px;font-weight:800;color:#00ff88;text-align:center;margin-top:10px}
 .small{font-size:12px;color:#666;text-align:center;margin-top:8px}
 .cmds{max-width:900px;margin:0 auto;background:#111;border:1px solid #222;border-radius:16px;padding:20px}
-.cmds h3{margin-bottom:12px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .chip{background:#000;border:1px solid #333;padding:6px 12px;border-radius:50px;font-size:12px;color:#ccc}
 .chip b{color:#ff1e1e}
 .footer{max-width:900px;margin:25px auto;text-align:center;color:#555;font-size:12px}
 .footer b{color:#ff1e1e}
 .hidden{display:none}
-.tabs{display:flex;gap:10px;margin-bottom:15px}
-.tab{flex:1;padding:10px;border-radius:10px;background:#222;border:1px solid #333;color:#fff;cursor:pointer;font-weight:600}
-.tab.active{background:#ff1e1e;border-color:#ff1e1e}
 </style>
 </head>
 <body>
-
 <div class="top">
   <div class="logo">🩸☠️</div>
   <h1>BLOOD <span>POISON</span></h1>
   <p class="sub">Powered by Faceless Tech • WhatsApp Multi-Device Bot</p>
   <div class="status"><div class="dot" id="statusDot"></div><span id="statusText">Checking status...</span></div>
 </div>
-
 <div class="grid">
-  <!-- PAIRING -->
   <div class="card">
     <h3>📱 Link with Pairing Code</h3>
-    <p>Enter your WhatsApp number, get code, enter it in <b>WhatsApp > Linked Devices > Link with phone number</b></p>
-    <div class="tabs">
-      <div class="tab active" onclick="showTab('pair',this)">Pairing Code</div>
-      <div class="tab" onclick="showTab('qr',this)">QR Code</div>
-    </div>
-
-    <div id="tab-pair">
-      <input id="phone" type="tel" placeholder="e.g 2348012345678" />
-      <button onclick="getPairCode()">Get Pairing Code</button>
-      <div id="pairCode" class="hidden"></div>
-      <p class="small" id="pairHint"></p>
-    </div>
-
-    <div id="tab-qr" class="hidden">
-      <div id="qrBox"><p style="color:#888">Click below to show QR</p></div>
-      <button class="ghost" onclick="getQR()">Show QR Code</button>
-    </div>
+    <p>Enter number, get code, enter it in <b>WhatsApp > Linked Devices > Link with phone number</b></p>
+    <input id="phone" type="tel" placeholder="e.g 2348012345678" />
+    <button onclick="getPairCode()">Get Pairing Code</button>
+    <div id="pairCode" class="hidden"></div>
+    <p class="small" id="pairHint"></p>
   </div>
-
-  <!-- INFO -->
   <div class="card">
     <h3>🤖 Bot Info</h3>
     <p><b>Name:</b> BLOOD POISON BOT</p>
     <p><b>Version:</b> 1.0.0</p>
     <p><b>Baileys:</b> 6.7.21</p>
-    <p><b>Owner:</b> Faceless Tech</p>
     <p><b>Uptime:</b> <span id="uptime">--</span></p>
     <p><b>Commands:</b> <span id="cmdCount">--</span></p>
-    <p><b>Groups:</b> <span id="groupCount">--</span></p>
-    <p style="margin-top:10px">✅ AI • Downloaders • Games • Group Protection</p>
     <button class="green" onclick="checkStatus()">🔄 Refresh Status</button>
   </div>
 </div>
-
 <div class="cmds">
   <h3>⚡ Quick Commands</h3>
   <div class="chips">
@@ -101,47 +73,24 @@ button.ghost{background:#222}
     <span class="chip"><b>.mute</b> @user</span>
     <span class="chip"><b>.tagall</b> All</span>
     <span class="chip"><b>.hidetag</b> Hidden</span>
-    <span class="chip"><b>.promote</b> @user</span>
-    <span class="chip"><b>.demote</b> @user</span>
-    <span class="chip"><b>.antilink</b> on</span>
-    <span class="chip"><b>.antispam</b> on</span>
     <span class="chip"><b>.link</b> Group link</span>
     <span class="chip"><b>.getpp</b> @user</span>
   </div>
-  <p class="small" style="margin-top:12px">Use these commands inside WhatsApp after linking bot.</p>
 </div>
-
 <div class="footer">Made with ❤️ by <b>FACELESS TECH</b> • BLOOD POISON BOT © 2026</div>
-
 <script>
-function showTab(name, el){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-  el.classList.add('active');
-  document.getElementById('tab-pair').classList.toggle('hidden', name!=='pair');
-  document.getElementById('tab-qr').classList.toggle('hidden', name!=='qr');
-}
-
 async function checkStatus(){
   try{
     const r = await fetch('/api/status');
     const d = await r.json();
     const dot = document.getElementById('statusDot');
     const txt = document.getElementById('statusText');
-    if(d.connected){
-      dot.classList.add('online');
-      txt.textContent = 'Online • ' + (d.number || 'Connected');
-    } else {
-      dot.classList.remove('online');
-      txt.textContent = 'Offline • Not linked yet';
-    }
+    if(d.connected){ dot.classList.add('online'); txt.textContent = 'Online • ' + (d.number || 'Connected'); }
+    else { dot.classList.remove('online'); txt.textContent = 'Offline • Not linked yet'; }
     if(d.uptime) document.getElementById('uptime').textContent = d.uptime;
     if(d.commands) document.getElementById('cmdCount').textContent = d.commands;
-    if(d.groups!==undefined) document.getElementById('groupCount').textContent = d.groups;
-  }catch{
-    document.getElementById('statusText').textContent = 'Server offline';
-  }
+  }catch{ document.getElementById('statusText').textContent = 'Server offline'; }
 }
-
 async function getPairCode(){
   const phone = document.getElementById('phone').value.replace(/\D/g,'');
   if(phone.length < 10) return alert('Enter valid number e.g 2348012345678');
@@ -153,24 +102,12 @@ async function getPairCode(){
       document.getElementById('pairCode').classList.remove('hidden');
       document.getElementById('pairCode').textContent = d.code;
       document.getElementById('pairHint').textContent = 'Enter this in WhatsApp > Linked Devices > Link with phone number';
-    } else alert(d.error || 'Failed to get code');
+    } else alert(d.error || 'Failed');
   }catch{ alert('Server error'); }
   btn.textContent = 'Get Pairing Code';
 }
-
-async function getQR(){
-  const box = document.getElementById('qrBox');
-  box.innerHTML = '<p style="color:#888">Loading QR...</p>';
-  try{
-    const r = await fetch('/api/qr');
-    const d = await r.json();
-    if(d.qr) box.innerHTML = `<img src="${d.qr}"/><p style="color:#888;font-size:13px">Scan with WhatsApp > Linked Devices</p>`;
-    else box.innerHTML = '<p style="color:#888">No QR yet. Restart bot.</p>';
-  }catch{ box.innerHTML = '<p>Server error</p>'; }
-}
-
 checkStatus();
 setInterval(checkStatus, 10000);
 </script>
 </body>
-  </html>
+</html>
