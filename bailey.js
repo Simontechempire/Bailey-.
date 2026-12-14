@@ -1,5 +1,4 @@
 const pino = require("pino");
-const qrcode = require("qrcode-terminal");
 const readline = require("readline");
 const {
   default: makeWASocket,
@@ -8,10 +7,13 @@ const {
   makeCacheableSignalKeyStore,
   Browsers
 } = require("@whiskeysockets/baileys");
-const { loadSession, hasSession, clearSession } = require("./session.js");
+const { loadSession, clearSession, hasSession } = require("./session.js");
+const config = require("./config.js");
 
 let sock = null;
 let reconnectAttempts = 0;
+global.lastPairCode = null;
+global.lastQR = null; // kept for dashboard only, NOT terminal
 
 function askQuestion(query) {
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
@@ -29,52 +31,53 @@ async function startBailey(onMessage) {
       creds: state.creds,
       keys: makeCacheableSignalKeyStore(state.keys, pino({ level: "silent" }))
     },
-    printQRInTerminal: false,
+    printQRInTerminal: false, // <-- NO QR IN TERMINAL
     browser: Browsers.macOS("Chrome"),
     markOnlineOnConnect: true,
     syncFullHistory: false,
     getMessage: async () => undefined
   });
 
+  global.sock = sock;
   sock.ev.on("creds.update", saveCreds);
 
-  // QR / PAIRING
+  // CONNECTION - NO QR PRINT
   sock.ev.on("connection.update", async (update) => {
     const { connection, lastDisconnect, qr } = update;
 
-    if (qr && !process.argv.includes("--pair")) {
-      console.log("\n📱 Scan QR below:\n");
-      qrcode.generate(qr, { small: true });
-    }
+    // Save QR for dashboard only, never print in terminal
+    if (qr) global.lastQR = qr;
 
     if (connection === "close") {
       const code = lastDisconnect?.error?.output?.statusCode;
       const shouldReconnect = code !== DisconnectReason.loggedOut;
-      console.log(`[BAILEY] Disconnected: ${code} - Reconnect: ${shouldReconnect}`);
+      console.log(`[BAILEY] Disconnected: ${code}`);
 
       if (code === DisconnectReason.loggedOut) {
         console.log("❌ Logged out. Clearing session...");
         clearSession();
-        console.log("Run again: npm start");
+        console.log("Restart: npm start");
         process.exit(0);
       }
 
       if (shouldReconnect && reconnectAttempts < 10) {
         reconnectAttempts++;
-        console.log(`🔄 Reconnecting... Attempt ${reconnectAttempts}/10`);
+        console.log(`🔄 Reconnecting... ${reconnectAttempts}/10`);
         setTimeout(() => startBailey(onMessage), 3000);
       }
     }
 
     if (connection === "open") {
       reconnectAttempts = 0;
+      global.lastQR = null;
+      global.lastPairCode = null;
       console.log("✅ BLOOD POISON CONNECTED");
       console.log(`📱 Number: ${sock.user?.id?.split(":")[0]}`);
-      console.log(`📛 Name: ${sock.user?.name || "BLOOD POISON"}`);
+      console.log(`📛 Name: ${sock.user?.name || config.botName}`);
     }
   });
 
-  // PAIRING CODE MODE: node index.js --pair
+  // PAIRING MODE - Terminal asks number, shows CODE only
   if (process.argv.includes("--pair") && !hasSession()) {
     setTimeout(async () => {
       try {
@@ -82,13 +85,12 @@ async function startBailey(onMessage) {
         const clean = num.replace(/\D/g, "");
         if (clean.length < 10) return console.log("❌ Invalid number");
         const code = await sock.requestPairingCode(clean);
+        global.lastPairCode = code;
         console.log("\n=================================");
         console.log("YOUR PAIRING CODE:", code);
         console.log("WhatsApp > Linked Devices > Link with phone number");
         console.log("=================================\n");
-      } catch (e) {
-        console.log("❌ Pairing error:", e.message);
-      }
+      } catch (e) { console.log("❌ Pairing error:", e.message); }
     }, 2000);
   }
 
