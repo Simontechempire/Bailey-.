@@ -15,9 +15,8 @@ async function loadSession() {
 }
 
 function hasSession() {
-  try {
-    return fs.existsSync(path.join(SESSION_DIR, "creds.json"));
-  } catch { return false; }
+  try { return fs.existsSync(path.join(SESSION_DIR, "creds.json")); }
+  catch { return false; }
 }
 
 function clearSession() {
@@ -25,10 +24,7 @@ function clearSession() {
     if (fs.existsSync(SESSION_DIR)) fs.rmSync(SESSION_DIR, { recursive: true, force: true });
     fs.mkdirSync(SESSION_DIR, { recursive: true });
     return true;
-  } catch (e) {
-    console.log("[SESSION CLEAR ERROR]", e.message);
-    return false;
-  }
+  } catch (e) { console.log("[SESSION CLEAR ERROR]", e.message); return false; }
 }
 
 module.exports = { loadSession, hasSession, clearSession, SESSION_DIR, digits };
